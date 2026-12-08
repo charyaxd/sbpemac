@@ -17,11 +17,17 @@ installed through Steam.
 2. **Unzip it:** open your Downloads folder and double-click the file you
    downloaded. A folder called **sbpe-mac** appears. Move it somewhere easy
    to find, like your Desktop.
-3. **Open Steam** and make sure you're signed in.
-4. **Open the sbpe-mac folder and double-click `run.command`.**
+3. **Install Python (one time):** go to
+   [python.org/downloads/macos](https://www.python.org/downloads/macos/),
+   download the latest **Python 3** "**macOS 64-bit universal2 installer**",
+   open it and click through. SBPE runs on it. (Since macOS 27, the Python
+   that comes with Apple's tools can no longer run inside StarBreak, which is
+   an Intel game.)
+4. **Open Steam** and make sure you're signed in.
+5. **Open the sbpe-mac folder and double-click `run.command`.**
    The game starts with SBPE. The very first start takes about a minute
    longer than usual.
-5. **(OPTIONAL) Make `run.command` easier to find** Open your sbpe-mac folder and click the 3 dots at the top right of the folder. Sort By —> Kind.
+6. **(OPTIONAL) Make `run.command` easier to find** Open your sbpe-mac folder and click the 3 dots at the top right of the folder. Sort By —> Kind.
 Now `run.command` will always be at the bottom of your folder
 
 That's it. **From now on, always start StarBreak by double-clicking
@@ -92,6 +98,10 @@ Good to know:
 
 ## Something not working?
 
+- **"SBPE needs a Python that can run as Intel"** or **"Bad CPU type in
+  executable"**: install Python from python.org as in step 3 of the install
+  guide, then double-click `run.command` again. The first start after that
+  takes a minute longer while SBPE sets itself up for that Python.
 - **The game starts, but nothing from SBPE shows up:** you probably started
   it from Steam. Close the game and start it with `run.command`.
 - **StarBreak is installed in a different place** (for example on an
@@ -157,7 +167,10 @@ either at `MVMMOClient.app` or at the `mvmmoclient` binary inside it.
 Notes:
 
 - The mac client is an x86_64 binary, so SBPE is built for x86_64 and runs
-  under Rosetta on Apple Silicon, using the Command Line Tools' Python 3.9.
+  under Rosetta on Apple Silicon, using an Intel-capable Python: the
+  python.org "universal2" install (since macOS 27 the Command Line Tools'
+  Python is Apple-Silicon-only); `find_python.sh` picks it, and `build_mac.sh`
+  rebuilds SBPE for whichever Python version that is.
   Python modules are installed into `site-packages/` next to the scripts.
 - The library is injected with `DYLD_INSERT_LIBRARIES` (the game is not
   code-signed) and starts by interposing `SDL_Init`. Game symbols are looked up

@@ -10,7 +10,21 @@ if ! xcode-select -p >/dev/null 2>&1; then
     exit 1
 fi
 
-PY=(arch -x86_64 /Library/Developer/CommandLineTools/usr/bin/python3)
+. ./find_python.sh
+if ! find_sbpe_python; then
+    sbpe_python_help >&2
+    exit 1
+fi
+PY=(arch -x86_64 "$SBPE_PY")
+echo "using $("${PY[@]}" -c 'import sys; print("Python %d.%d.%d" % sys.version_info[:3])') ($SBPE_PY)"
+# build only the Intel version (universal Pythons ask for arm64 too)
+export ARCHFLAGS="-arch x86_64"
+# the build runs Python as x86_64, and child processes inherit that; since
+# macOS 27 the Command Line Tools' compiler driver (xcrun) is arm64-only, so
+# start the compiler natively (it still produces x86_64 code: -arch x86_64)
+if [ "$(uname -m)" = "arm64" ]; then
+    export CC="arch -arm64 /usr/bin/clang" CXX="arch -arm64 /usr/bin/clang++"
+fi
 
 # libs/subhook and libs/plthook are git submodules: a plain "git clone" or
 # GitHub's "Download ZIP" leaves them empty, so fetch them if needed.
@@ -43,10 +57,12 @@ if ! grep -q "sbpe:" libs/subhook/subhook_x86.c; then
 fi
 
 export PYTHONPATH="$PWD/site-packages"
-if ! "${PY[@]}" -c "import cffi, PIL, google.protobuf" 2>/dev/null; then
+if ! "${PY[@]}" -c "import cffi, PIL, google.protobuf, setuptools" 2>/dev/null; then
+    # modules are built for one Python version: start over for a new one
     echo "installing python modules into site-packages/"
+    rm -rf site-packages
     "${PY[@]}" -m pip install --disable-pip-version-check -q --target site-packages \
-        cffi Pillow "protobuf==3.20.3"
+        cffi Pillow "protobuf==3.20.3" setuptools
 fi
 
 echo "testing subhook decoder"
@@ -65,6 +81,7 @@ echo "building remote.bin"
 strip -S build/remote.bin rectbinpack/_rbp*.so
 codesign -f -s - build/remote.bin rectbinpack/_rbp*.so 2>/dev/null || true
 "${PY[@]}" -c 'import sys; print("%d.%d" % sys.version_info[:2])' > build/python_version
+echo "$SBPE_PY" > build/python_path
 
 [ -f config.ini ] || {
     sed -e "s|^game = .*|game = ~/Library/Application Support/Steam/steamapps/common/StarBreak/MVMMOClient.app|" \

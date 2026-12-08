@@ -10,16 +10,21 @@ INSTALL
 -------
 
 1. Unzip this anywhere, for example in Documents or on the Desktop.
-2. Start Steam (StarBreak must be installed through Steam).
-3. Double-click "run.command".
+2. Install Python from python.org (one time): open
+   https://www.python.org/downloads/macos/ , download the latest Python 3
+   "macOS 64-bit universal2 installer", open it and click through.
+   (Since macOS 27, the Python that comes with Apple's tools can no longer
+   run inside StarBreak, which is an Intel game.)
+3. Start Steam (StarBreak must be installed through Steam).
+4. Double-click "run.command".
 
    The first time, macOS may say it can't verify the file. Then:
    right-click run.command -> Open -> Open. After that a double-click works.
 
-4. If SBPE asks for Apple's "Command Line Tools", click Install in the
+5. If SBPE asks for Apple's "Command Line Tools", click Install in the
    window that appears, wait until it finishes (a few minutes), and
    double-click run.command again. This is a free, one-time install from
-   Apple. It provides the Python that SBPE runs on.
+   Apple, needed to set SBPE up for your Python.
 
 Always start the game with run.command, not with Steam's Play button,
 otherwise SBPE is not loaded.

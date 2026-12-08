@@ -19,7 +19,7 @@ rsync -a \
     --exclude pypy --exclude '*.out' \
     ./ "$STAGE/$NAME/"
 mkdir -p "$STAGE/$NAME/build"
-cp build/remote.bin build/python_version "$STAGE/$NAME/build/"
+cp build/remote.bin build/python_version build/python_path "$STAGE/$NAME/build/"
 
 # pip's install records list local cache paths; not needed at runtime
 find "$STAGE/$NAME/site-packages" -name RECORD -path '*.dist-info/*' -delete

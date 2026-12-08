@@ -2,11 +2,10 @@
 # SBPE for macOS: double-click in Finder (or run from Terminal) with Steam running.
 #
 # The game is x86_64, and site-packages holds x86_64 modules, so the loader
-# runs under Rosetta with the Python of Apple's Command Line Tools, the same
-# Python that build/remote.bin is linked against.
+# runs under Rosetta with an Intel-capable Python (see find_python.sh), the
+# same Python that build/remote.bin is linked against.
 cd "$(dirname "$0")"
-
-CLT_PY=/Library/Developer/CommandLineTools/usr/bin/python3
+. ./find_python.sh
 
 pause_exit() {
     echo
@@ -15,8 +14,8 @@ pause_exit() {
     exit "${1:-1}"
 }
 
-# 1. Apple's Command Line Tools provide the Python that SBPE runs on
-if [ ! -x "$CLT_PY" ] || ! xcode-select -p >/dev/null 2>&1; then
+# 1. Apple's Command Line Tools (compiler, needed to (re)build SBPE)
+if ! xcode-select -p >/dev/null 2>&1; then
     echo "SBPE needs Apple's Command Line Tools (free, one-time install)."
     echo "A window will open: click Install, wait for it to finish,"
     echo "then double-click run.command again."
@@ -30,22 +29,30 @@ if [ "$(uname -m)" = "arm64" ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
     softwareupdate --install-rosetta --agree-to-license || pause_exit 1
 fi
 
-PY=(arch -x86_64 "$CLT_PY")
+# 3. an Intel-capable Python to run SBPE on
+if ! find_sbpe_python; then
+    sbpe_python_help
+    open "https://www.python.org/downloads/macos/" 2>/dev/null
+    pause_exit 1
+fi
+PY=(arch -x86_64 "$SBPE_PY")
 
-# 3. files downloaded from the internet are quarantined, and macOS refuses to
+# 4. files downloaded from the internet are quarantined, and macOS refuses to
 #    load quarantined libraries into the game; clear it for this folder only
 xattr -dr com.apple.quarantine . 2>/dev/null
 
-# 4. the prebuilt files must match this Mac's Python; rebuild if they don't
+# 5. the prebuilt files must match this Python; rebuild if they don't
 WANT="$(cat build/python_version 2>/dev/null)"
 HAVE="$("${PY[@]}" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+WANTPY="$(cat build/python_path 2>/dev/null)"
+[ -z "$WANTPY" ] || [ "$WANTPY" = "$SBPE_PY" ] || WANT="other"
 if [ ! -f build/remote.bin ] || [ "$WANT" != "$HAVE" ]; then
     if [ -f build/remote.bin ]; then
         echo "prebuilt SBPE is for Python ${WANT:-?}, this Mac has $HAVE: rebuilding"
     else
         echo "building SBPE from source (first start only, takes a minute)"
     fi
-    ./build_mac.sh || pause_exit 1
+    SBPE_PYTHON="$SBPE_PY" ./build_mac.sh || pause_exit 1
 fi
 
 if ! pgrep -xq steam_osx; then
