@@ -13,12 +13,12 @@ installed through Steam.
 
 ## How to install
 
-1. **Download** SBPE with the button above.
+1. **Download** SBPE with the button above. You will be redirected to a Google Drive link. Click the sbpe-mac title near the top and then click download. (it should say Shared with me --> sbpe-mac click the sbpe-mac one)
 2. **Unzip it:** open your Downloads folder and double-click the file you
    downloaded. A folder called **sbpe-mac** appears. Move it somewhere easy
    to find, like your Desktop.
 3. **Install Python (one time):** go to
-   [python.org/downloads/macos](https://www.python.org/downloads/macos/),
+   [python.org/downloads/macos](https://www.python.org/downloads/),
    download the latest **Python 3** "**macOS 64-bit universal2 installer**",
    open it and click through. SBPE runs on it. (Since macOS 27, the Python
    that comes with Apple's tools can no longer run inside StarBreak, which is
