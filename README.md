@@ -4,7 +4,7 @@
 point to the next door and secrets, a cleaner health bar, an FPS counter, a
 list of players online, an option to hide other players' clutter, and more.
 
-### [⬇️ Download SBPE for Mac](https://github.com/charyaxd/sbpemac/releases/latest/download/sbpe-mac-v1.7.0-mac1.zip)
+### [⬇️ Download SBPE for Mac](https://drive.google.com/drive/folders/1tl1qL57r8H1A_E31JwDcGWxf46jWKF1m)
 
 Works on Macs with Apple chips (M1, M2, M3, M4, …). StarBreak has to be
 installed through Steam.
